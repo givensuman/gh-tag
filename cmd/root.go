@@ -28,6 +28,7 @@ var rootCmd = &cobra.Command{
 
 // RepoContext holds resolved owner/repo for subcommands.
 type RepoContext struct {
+	Host  string
 	Owner string
 	Repo  string
 }
@@ -40,7 +41,13 @@ func CurrentRepo() (RepoContext, error) {
 		return RepoContext{}, fmt.Errorf("could not determine repository: %w", err)
 	}
 
-	return RepoContext{Owner: r.Owner, Repo: r.Name}, nil
+	// api.DefaultRESTClient ignores the repository's host and uses GH_HOST,
+	// so set it to keep requests on the same server as the repository.
+	if err := os.Setenv("GH_HOST", r.Host); err != nil {
+		return RepoContext{}, fmt.Errorf("could not set repository host: %w", err)
+	}
+
+	return RepoContext{Host: r.Host, Owner: r.Owner, Repo: r.Name}, nil
 }
 
 func Execute() error {

@@ -3,8 +3,8 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/spf13/cobra"
 	"github.com/givensuman/gh-tag/api"
+	"github.com/spf13/cobra"
 )
 
 func newViewCmd() *cobra.Command {

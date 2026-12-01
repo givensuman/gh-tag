@@ -3,12 +3,13 @@ package cmd
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
 
 	"github.com/cli/go-gh/v2/pkg/tableprinter"
 	"github.com/cli/go-gh/v2/pkg/term"
-	"github.com/spf13/cobra"
 	"github.com/givensuman/gh-tag/api"
+	"github.com/spf13/cobra"
 )
 
 func newListCmd() *cobra.Command {
@@ -80,5 +81,11 @@ func printJSON(tags []api.Tag, repo RepoContext) error {
 }
 
 func formatURL(repo RepoContext, tagName string) string {
-	return fmt.Sprintf("https://github.com/%s/%s/releases/tag/%s", repo.Owner, repo.Repo, tagName)
+	u := url.URL{
+		Scheme: "https",
+		Host:   repo.Host,
+		Path:   fmt.Sprintf("/%s/%s/releases/tag/%s", repo.Owner, repo.Repo, tagName),
+	}
+
+	return u.String()
 }
