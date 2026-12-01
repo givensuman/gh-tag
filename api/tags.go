@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/cli/go-gh/v2/pkg/api"
@@ -174,6 +175,25 @@ func CreateAnnotatedTag(owner, repo, name, sha, message string) error {
 	return client.Post(fmt.Sprintf("repos/%s/%s/git/refs", owner, repo), refBody, &result)
 }
 
+// ResolveCommitSHA expands a commit reference, such as an abbreviated SHA,
+// to the full SHA that the Git database API requires.
+func ResolveCommitSHA(owner, repo, ref string) (string, error) {
+	client, err := api.DefaultRESTClient()
+	if err != nil {
+		return "", err
+	}
+
+	var commit struct {
+		SHA string `json:"sha"`
+	}
+
+	if err := client.Get(fmt.Sprintf("repos/%s/%s/commits/%s", owner, repo, escapeRef(ref)), &commit); err != nil {
+		return "", err
+	}
+
+	return commit.SHA, nil
+}
+
 // DeleteTag removes a tag ref from the remote.
 func DeleteTag(owner, repo, name string) error {
 	client, err := api.DefaultRESTClient()
@@ -181,7 +201,14 @@ func DeleteTag(owner, repo, name string) error {
 		return err
 	}
 
-	return client.Delete(fmt.Sprintf("repos/%s/%s/git/refs/tags/%s", owner, repo, name), nil)
+	err = client.Delete(fmt.Sprintf("repos/%s/%s/git/refs/tags/%s", owner, repo, escapeRef(name)), nil)
+
+	var httpErr *api.HTTPError
+	if errors.As(err, &httpErr) && httpErr.StatusCode == 422 && httpErr.Message == "Reference does not exist" {
+		return fmt.Errorf("tag %q not found in %s/%s", name, owner, repo)
+	}
+
+	return err
 }
 
 // GetTag fetches a specific tag by name. Returns the Tag
@@ -192,38 +219,42 @@ func GetTag(owner, repo, name string) (Tag, *TagObject, error) {
 		return Tag{}, nil, err
 	}
 
-	page := 1
-	for {
-		var tags []Tag
-		path := fmt.Sprintf("repos/%s/%s/tags?per_page=100&page=%d", owner, repo, page)
-
-		if err := client.Get(path, &tags); err != nil {
-			return Tag{}, nil, err
-		}
-
-		if len(tags) == 0 {
-			break
-		}
-
-		for _, t := range tags {
-			if t.Name == name {
-				var tagObj TagObject
-				err = client.Get(fmt.Sprintf("repos/%s/%s/git/tags/%s", owner, repo, t.Commit.SHA), &tagObj)
-				if err != nil {
-					var httpErr *api.HTTPError
-					if errors.As(err, &httpErr) && httpErr.StatusCode == 404 {
-						return t, nil, nil
-					}
-
-					return Tag{}, nil, err
-				}
-
-				return t, &tagObj, nil
-			}
-		}
-
-		page++
+	var ref struct {
+		Object struct {
+			SHA  string `json:"sha"`
+			Type string `json:"type"`
+		} `json:"object"`
 	}
 
-	return Tag{}, nil, fmt.Errorf("tag %q not found", name)
+	if err := client.Get(fmt.Sprintf("repos/%s/%s/git/ref/tags/%s", owner, repo, escapeRef(name)), &ref); err != nil {
+		var httpErr *api.HTTPError
+		if errors.As(err, &httpErr) && httpErr.StatusCode == 404 {
+			return Tag{}, nil, fmt.Errorf("tag %q not found in %s/%s", name, owner, repo)
+		}
+
+		return Tag{}, nil, err
+	}
+
+	tag := Tag{Name: name}
+	tag.Commit.SHA = ref.Object.SHA
+
+	// A lightweight tag points straight at the commit.
+	if ref.Object.Type != "tag" {
+		return tag, nil, nil
+	}
+
+	// An annotated tag points at a tag object, which points at the commit.
+	var tagObj TagObject
+	if err := client.Get(fmt.Sprintf("repos/%s/%s/git/tags/%s", owner, repo, ref.Object.SHA), &tagObj); err != nil {
+		return Tag{}, nil, err
+	}
+
+	tag.Commit.SHA = tagObj.Object.SHA
+
+	return tag, &tagObj, nil
+}
+
+// escapeRef escapes a ref name for use in a URL path, keeping slashes.
+func escapeRef(ref string) string {
+	return (&url.URL{Path: ref}).EscapedPath()
 }
