@@ -34,7 +34,6 @@ gh tag create v1.2.3 --message "Release v1.2.3"
 ```bash
 gh tag delete v1.2.3
 gh tag delete v1.2.3 --confirm
-gh tag delete v1.2.3 --both
 ```
 
 ### View a tag

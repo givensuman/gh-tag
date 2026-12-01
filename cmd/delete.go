@@ -3,7 +3,6 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"os/exec"
 
 	"github.com/spf13/cobra"
 	"github.com/givensuman/gh-tag/api"
@@ -11,7 +10,6 @@ import (
 
 func newDeleteCmd() *cobra.Command {
 	var confirm bool
-	var both bool
 
 	cmd := &cobra.Command{
 		Use:   "delete <name>",
@@ -44,21 +42,11 @@ func newDeleteCmd() *cobra.Command {
 
 			fmt.Printf("Deleted remote tag %s\n", name)
 
-			if both {
-				gitCmd := exec.Command("git", "tag", "-d", name)
-				gitCmd.Stdout = os.Stdout
-				gitCmd.Stderr = os.Stderr
-				if err := gitCmd.Run(); err != nil {
-					fmt.Fprintf(os.Stderr, "Warning: could not delete local tag %q: %v\n", name, err)
-				}
-			}
-
 			return nil
 		},
 	}
 
 	cmd.Flags().BoolVarP(&confirm, "confirm", "y", false, "Skip confirmation prompt")
-	cmd.Flags().BoolVar(&both, "both", false, "Also delete the local tag via git")
 
 	return cmd
 }

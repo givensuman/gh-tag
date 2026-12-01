@@ -28,6 +28,11 @@ func newCreateCmd() *cobra.Command {
 				if err != nil {
 					return fmt.Errorf("could not determine default branch HEAD: %w", err)
 				}
+			} else {
+				sha, err = api.ResolveCommitSHA(repo.Owner, repo.Repo, sha)
+				if err != nil {
+					return fmt.Errorf("could not resolve commit %q: %w", commitSHA, err)
+				}
 			}
 
 			if message != "" {

@@ -16,6 +16,8 @@ var rootCmd = &cobra.Command{
 	Use:   "gh-tag",
 	Short: "Manage GitHub tags remotely",
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+		cmd.SilenceUsage = true
+
 		if rootRepo != "" {
 			return os.Setenv("GH_REPO", rootRepo)
 		}
