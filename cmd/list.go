@@ -15,7 +15,7 @@ import (
 func newListCmd() *cobra.Command {
 	var limit int
 	var search string
-	var json bool
+	var outputJSON bool
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -35,7 +35,7 @@ func newListCmd() *cobra.Command {
 				return err
 			}
 
-			if json {
+			if outputJSON {
 				return printJSON(tags, repo)
 			}
 
@@ -56,7 +56,7 @@ func newListCmd() *cobra.Command {
 
 	cmd.Flags().IntVarP(&limit, "limit", "L", 30, "Maximum number of tags to fetch")
 	cmd.Flags().StringVarP(&search, "search", "S", "", "Filter tags by name pattern")
-	cmd.Flags().BoolVarP(&json, "json", "J", false, "Output in JSON format")
+	cmd.Flags().BoolVarP(&outputJSON, "json", "J", false, "Output in JSON format")
 
 	return cmd
 }
