@@ -12,6 +12,9 @@ import (
 	"github.com/cli/go-gh/v2/pkg/api"
 )
 
+// newClient is replaced in tests.
+var newClient = api.DefaultRESTClient
+
 // Tag represents a GitHub tag as returned by the list endpoint.
 type Tag struct {
 	Name   string `json:"name"`
@@ -53,7 +56,7 @@ func jsonBody(v any) (*bytes.Reader, error) {
 // ListTags returns up to `limit` tags, optionally filtering
 // by `search` substring.
 func ListTags(owner, repo string, limit int, search string) ([]Tag, error) {
-	client, err := api.DefaultRESTClient()
+	client, err := newClient()
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +93,7 @@ func ListTags(owner, repo string, limit int, search string) ([]Tag, error) {
 
 // GetDefaultBranchSHA returns the HEAD commit SHA of the default branch.
 func GetDefaultBranchSHA(owner, repo string) (string, error) {
-	client, err := api.DefaultRESTClient()
+	client, err := newClient()
 	if err != nil {
 		return "", err
 	}
@@ -119,7 +122,7 @@ func GetDefaultBranchSHA(owner, repo string) (string, error) {
 // CreateLightweightTag creates a lightweight tag.
 // https://git-scm.com/book/en/v2/Git-Basics-Tagging
 func CreateLightweightTag(owner, repo, name, sha string) error {
-	client, err := api.DefaultRESTClient()
+	client, err := newClient()
 	if err != nil {
 		return err
 	}
@@ -139,7 +142,7 @@ func CreateLightweightTag(owner, repo, name, sha string) error {
 // CreateAnnotatedTag creates an annotated tag.
 // https://git-scm.com/book/en/v2/Git-Basics-Tagging
 func CreateAnnotatedTag(owner, repo, name, sha, message string) error {
-	client, err := api.DefaultRESTClient()
+	client, err := newClient()
 	if err != nil {
 		return err
 	}
@@ -178,7 +181,7 @@ func CreateAnnotatedTag(owner, repo, name, sha, message string) error {
 // ResolveCommitSHA expands a commit reference, such as an abbreviated SHA,
 // to the full SHA that the Git database API requires.
 func ResolveCommitSHA(owner, repo, ref string) (string, error) {
-	client, err := api.DefaultRESTClient()
+	client, err := newClient()
 	if err != nil {
 		return "", err
 	}
@@ -196,7 +199,7 @@ func ResolveCommitSHA(owner, repo, ref string) (string, error) {
 
 // DeleteTag removes a tag ref from the remote.
 func DeleteTag(owner, repo, name string) error {
-	client, err := api.DefaultRESTClient()
+	client, err := newClient()
 	if err != nil {
 		return err
 	}
@@ -214,7 +217,7 @@ func DeleteTag(owner, repo, name string) error {
 // GetTag fetches a specific tag by name. Returns the Tag
 // and, if annotated, its TagObject.
 func GetTag(owner, repo, name string) (Tag, *TagObject, error) {
-	client, err := api.DefaultRESTClient()
+	client, err := newClient()
 	if err != nil {
 		return Tag{}, nil, err
 	}

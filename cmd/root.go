@@ -12,9 +12,13 @@ import (
 
 var rootRepo string
 
+// version is set at release time with -ldflags.
+var version = "dev"
+
 var rootCmd = &cobra.Command{
-	Use:   "gh-tag",
-	Short: "Manage GitHub tags remotely",
+	Use:     "gh-tag",
+	Version: version,
+	Short:   "Manage GitHub tags remotely",
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		cmd.SilenceUsage = true
 

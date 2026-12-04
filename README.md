@@ -2,17 +2,17 @@
 
 # gh-tag
 
-A GitHub CLI extension for managing tags.
-
 ## Installation
 
 ```bash
 gh extension install givensuman/gh-tag
 ```
 
+With Nix, use [nix-gh-extensions](https://github.com/givensuman/nix-gh-extensions).
+
 ## Usage
 
-### List tags
+### `list`
 
 ```bash
 gh tag list
@@ -21,7 +21,7 @@ gh tag list --search v1.
 gh tag list --json
 ```
 
-### Create a tag
+### `create`
 
 ```bash
 gh tag create v1.2.3
@@ -29,27 +29,38 @@ gh tag create v1.2.3 --commit abc1234
 gh tag create v1.2.3 --message "Release v1.2.3"
 ```
 
-### Delete a tag
+### `delete`
 
 ```bash
 gh tag delete v1.2.3
 gh tag delete v1.2.3 --confirm
 ```
 
-### View a tag
+Pressing Enter at the prompt cancels.
+
+### `view`
 
 ```bash
 gh tag view v1.2.3
+gh tag view v1.2.3 --json
 ```
 
-### Override repository
+### Flags
 
-All commands accept `--repo owner/repo` to target a repository other than the one
-detected from the current directory:
+| Flag | Commands | Description |
+| --- | --- | --- |
+| `--repo <owner/repo>` | all | Use this repository instead of the one in the current directory |
+| `-L`, `--limit <n>` | `list` | Maximum number of tags (default 30) |
+| `-S`, `--search <text>` | `list` | Show only tags whose name contains the text |
+| `-J`, `--json` | `list`, `view` | Output JSON |
+| `-c`, `--commit <sha>` | `create` | Commit to tag (default: head of the default branch) |
+| `-m`, `--message <text>` | `create` | Create an annotated tag with this message |
+| `-y`, `--confirm` | `delete` | Skip the confirmation prompt |
+| `--version` | `gh tag` | Show the version |
 
-```bash
-gh tag list --repo cli/cli
-```
+## Requirements
+
+Just requires [GitHub CLI](https://cli.github.com/)! Sign in with `gh auth login`.
 
 ## License
 

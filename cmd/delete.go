@@ -9,7 +9,7 @@ import (
 )
 
 func newDeleteCmd() *cobra.Command {
-	var confirm bool
+	var skipPrompt bool
 
 	cmd := &cobra.Command{
 		Use:   "delete <name>",
@@ -22,15 +22,13 @@ func newDeleteCmd() *cobra.Command {
 				return err
 			}
 
-			if !confirm {
-				fmt.Fprintf(os.Stderr, "Delete tag %q from %s/%s? [y/N] ", name, repo.Owner, repo.Repo)
-				var response string
-				_, err := fmt.Fscan(os.Stdin, &response)
+			if !skipPrompt {
+				ok, err := confirm(os.Stdin, os.Stderr, fmt.Sprintf("Delete tag %q from %s/%s?", name, repo.Owner, repo.Repo))
 				if err != nil {
-					return fmt.Errorf("failed to read confirmation response: %w", err)
+					return err
 				}
 
-				if response != "y" && response != "Y" {
+				if !ok {
 					fmt.Println("Aborted.")
 					return nil
 				}
@@ -46,7 +44,7 @@ func newDeleteCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().BoolVarP(&confirm, "confirm", "y", false, "Skip confirmation prompt")
+	cmd.Flags().BoolVarP(&skipPrompt, "confirm", "y", false, "Skip confirmation prompt")
 
 	return cmd
 }
